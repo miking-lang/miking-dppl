@@ -87,6 +87,9 @@ lang TransformDist = TransformDistBase + InferenceInterface
   | DTreeInferenceCategorical { p = p , pairSets = pairSets} ->
     let cname = _getConExn "DistTreeInferenceCategorical" (_getLangEnvExn "RuntimeDist" env.env) in
     i (nconapp_ cname (i (autoty_record_ [("p", p), ("pairSets", pairSets)])))
+  | DTruncatedExponential { rate = rate, upper = upper } ->
+    let cname = _getConExn "DistTruncatedExponential" (_getLangEnvExn "RuntimeDist" env.env) in
+    i (nconapp_ cname (i (autoty_record_ [("rate", rate), ("upper", upper)])))
   | DUniform { a = a, b = b } ->
     let cname = _getConExn "DistUniform" (_getLangEnvExn "RuntimeDist" env.env) in
     i (nconapp_ cname (i (autoty_record_ [("a", a), ("b", b)])))

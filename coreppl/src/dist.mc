@@ -424,6 +424,25 @@ lang ExponentialDist = Dist
   | DExponential _ -> "Exponential"
 end
 
+lang TruncatedExponentialDist = Dist
+  syn Dist =
+  | DTruncatedExponential { rate : Expr, upper : Expr }
+
+  sem smapAccumL_Dist_Expr f acc =
+  | DTruncatedExponential t ->
+    match f acc t.rate with (acc, rate) in
+    match f acc t.upper with (acc, upper) in
+    (acc, DTruncatedExponential { t with rate = rate, upper = upper })
+
+  sem distTy info =
+  | DTruncatedExponential _ ->
+    let f = ityfloat_ info in
+    ([], [f, f], f)
+
+  sem distName =
+  | DTruncatedExponential _ -> "TruncatedExponential"
+end
+
 lang GammaDist = Dist
   syn Dist =
   | DGamma { k : Expr, theta : Expr }
@@ -642,6 +661,9 @@ let empirical_ = use EmpiricalDist in
 let exp_ = use ExponentialDist in
   lam rate. dist_ (DExponential {rate = rate})
 
+let truncatedExp_ = use TruncatedExponentialDist in
+  lam rate. lam upper. dist_ (DTruncatedExponential {rate = rate, upper = upper})
+
 let gamma_ = use GammaDist in
   lam k. lam theta. dist_ (DGamma {k = k, theta = theta})
 
@@ -677,7 +699,7 @@ let treeinferencecat_ = use TreeInferenceCategoricalDist in
 
 lang DistAll =
   BernoulliDist + BetaDist + BinomialDist + CategoricalDist + Chi2Dist + DirichletDist +
-  EmpiricalDist + ExponentialDist + GammaDist + GaussianDist + GeometricDist + MultinomialDist +
+  EmpiricalDist + ExponentialDist + TruncatedExponentialDist + GammaDist + GaussianDist + GeometricDist + MultinomialDist +
   PoissonDist + TreeInferenceCategoricalDist + UniformDist + UniformDiscreteDist + ReciprocalDist + 
   WienerDist
 end
@@ -704,6 +726,7 @@ let tmEmpirical = empirical_ (seq_ [
     utuple_ [float_ 3.0, float_ 1.3]
   ]) in
 let tmExponential = exp_ (float_ 1.0) in
+let tmTruncatedExponential = truncatedExp_ (float_ 2.0) (float_ 0.7) in
 let tmGamma = gamma_ (float_ 1.0) (float_ 2.0) in
 let tmGaussian = gaussian_ (float_ 0.0) (float_ 1.0) in
 let tmGeometric = geometric_ (float_ 0.5) in
@@ -751,6 +774,10 @@ utest mexprToString tmEmpirical with strJoin "\n" [
 
 utest mexprToString tmExponential with strJoin "\n" [
   "Exponential 1."
+] using eqString in
+
+utest mexprToString tmTruncatedExponential with strJoin "\n" [
+  "TruncatedExponential 2. 0.7"
 ] using eqString in
 
 utest mexprToString tmGamma with strJoin "\n" [
@@ -835,6 +862,9 @@ with false in
 utest tmExponential with tmExponential using eqExpr in
 utest eqExpr tmExponential (exp_ (float_ 1.1)) with false in
 
+utest tmTruncatedExponential with tmTruncatedExponential using eqExpr in
+utest eqExpr tmTruncatedExponential (truncatedExp_ (float_ 2.0) (float_ 1.0)) with false in
+
 utest tmGamma with tmGamma using eqExpr in
 utest eqExpr tmGamma (gamma_ (float_ 1.0) (float_ 1.0)) with false in
 
@@ -913,6 +943,10 @@ utest smap_Expr_Expr mapVar tmExponential with exp_ tmVar using eqExpr in
 utest sfold_Expr_Expr foldToSeq [] tmExponential
 with [ float_ 1.0 ] using eqSeq eqExpr in
 
+utest smap_Expr_Expr mapVar tmTruncatedExponential with truncatedExp_ tmVar tmVar using eqExpr in
+utest sfold_Expr_Expr foldToSeq [] tmTruncatedExponential
+with [ float_ 0.7, float_ 2.0 ] using eqSeq eqExpr in
+
 utest smap_Expr_Expr mapVar tmGamma with gamma_ tmVar tmVar using eqExpr in
 utest sfold_Expr_Expr foldToSeq [] tmGamma
 with [ float_ 2.0, float_ 1.0 ] using eqSeq eqExpr in
@@ -962,6 +996,7 @@ utest symbolize tmChi2 with tmChi2 using eqExpr in
 utest symbolize tmDirichlet with tmDirichlet using eqExpr in
 utest symbolize tmEmpirical with tmEmpirical using eqExpr in
 utest symbolize tmExponential with tmExponential using eqExpr in
+utest symbolize tmTruncatedExponential with tmTruncatedExponential using eqExpr in
 utest symbolize tmGamma with tmGamma using eqExpr in
 utest symbolize tmGaussian with tmGaussian using eqExpr in
 utest symbolize tmGeometric with tmGeometric using eqExpr in
@@ -985,6 +1020,7 @@ utest tyTm (typeCheck tmChi2) with tydist_ tyfloat_ using eqType in
 utest tyTm (typeCheck tmDirichlet) with tydist_ (tyseq_ tyfloat_) using eqType in
 utest tyTm (typeCheck tmEmpirical) with tydist_ tyfloat_ using eqType in
 utest tyTm (typeCheck tmExponential) with tydist_ tyfloat_ using eqType in
+utest tyTm (typeCheck tmTruncatedExponential) with tydist_ tyfloat_ using eqType in
 utest tyTm (typeCheck tmGamma) with tydist_ tyfloat_ using eqType in
 utest tyTm (typeCheck tmGaussian) with tydist_ tyfloat_ using eqType in
 utest tyTm (typeCheck tmGeometric) with tydist_ tyint_ using eqType in
@@ -1028,6 +1064,7 @@ utest _anf tmEmpirical with bindall_ [
 ) using eqExpr else toStr in
 -- print (mexprToString (_anf tmEmpirical)); print "\n";
 utest _anf tmExponential with bind_ (ulet_ "t" tmExponential) (var_ "t") using eqExpr in
+utest _anf tmTruncatedExponential with bind_ (ulet_ "t" tmTruncatedExponential) (var_ "t") using eqExpr in
 utest _anf tmGamma with bind_ (ulet_ "t" tmGamma) (var_ "t") using eqExpr in
 utest _anf tmGaussian with bind_ (ulet_ "t" tmGaussian) (var_ "t") using eqExpr in
 utest _anf tmGeometric with bind_ (ulet_ "t" tmGeometric) (var_ "t") using eqExpr in
@@ -1060,6 +1097,7 @@ utest (typeLift tmChi2).1 with tmChi2 using eqExpr in
 utest (typeLift tmDirichlet).1 with tmDirichlet using eqExpr in
 utest (typeLift tmEmpirical).1 with tmEmpirical using eqExpr in
 utest (typeLift tmExponential).1 with tmExponential using eqExpr in
+utest (typeLift tmTruncatedExponential).1 with tmTruncatedExponential using eqExpr in
 utest (typeLift tmGamma).1 with tmGamma using eqExpr in
 utest (typeLift tmGaussian).1 with tmGaussian using eqExpr in
 utest (typeLift tmGeometric).1 with tmGeometric using eqExpr in

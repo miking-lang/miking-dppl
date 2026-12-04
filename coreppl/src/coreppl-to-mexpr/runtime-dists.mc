@@ -92,6 +92,7 @@ lang RuntimeDistElementary = RuntimeDistBase
   | DistNegativeBinomial {n:Int, p: Float}
   | DistPoisson {lambda : Float}
   | DistTreeInferenceCategorical {p:[Float], pairSets: [[Int]]}
+  | DistTruncatedExponential {rate : Float, upper : Float}
   | DistUniform {a : Float, b : Float}
   | DistUniformDiscrete {a : Int, b : Int}
   | DistReciprocal {a: Float, b: Float}
@@ -114,6 +115,11 @@ lang RuntimeDistElementary = RuntimeDistBase
   | DistNegativeBinomial t -> unsafeCoerce (negativeBinomialSample t.n t.p)
   | DistPoisson t -> unsafeCoerce (poissonSample t.lambda)
   | DistTreeInferenceCategorical t -> unsafeCoerce (treeInferenceCategoricalSample t.p t.pairSets)
+  | DistTruncatedExponential t ->
+    -- Inverse CDF of Exponential(rate) restricted to [0, upper]
+    let p = subf 1. (exp (negf (mulf t.rate t.upper))) in
+    let u = uniformContinuousSample 0. 1. in
+    unsafeCoerce (divf (negf (log (subf 1. (mulf u p)))) t.rate)
   | DistUniform t -> unsafeCoerce (uniformContinuousSample t.a t.b)
   | DistUniformDiscrete t -> unsafeCoerce (uniformDiscreteSample t.a t.b)
   | DistReciprocal t -> unsafeCoerce (reciprocalSample t.a t.b)
@@ -137,6 +143,10 @@ lang RuntimeDistElementary = RuntimeDistBase
   | DistMultinomial t ->
     error "expectation undefined for the multinomial distribution"
   | DistPoisson t -> unsafeCoerce t.lambda
+  | DistTruncatedExponential t ->
+    let tail = exp (negf (mulf t.rate t.upper)) in
+    unsafeCoerce
+      (subf (divf 1. t.rate) (divf (mulf t.upper tail) (subf 1. tail)))
   | DistUniform t -> unsafeCoerce (divf (addf t.a t.b) 2.)
   | DistUniformDiscrete t -> unsafeCoerce (divf (int2float (addi t.a t.b)) 2.)
   | DistReciprocal t -> unsafeCoerce (divf (subf t.a t.b) (log (divf t.a t.b)))
@@ -163,6 +173,12 @@ lang RuntimeDistElementary = RuntimeDistBase
   | DistNegativeBinomial t -> unsafeCoerce (negativeBinomialLogPmf t.n t.p)
   | DistPoisson t -> unsafeCoerce (poissonLogPmf t.lambda)
   | DistTreeInferenceCategorical t -> unsafeCoerce (treeInferenceCategoricalLogPmf t.p t.pairSets)
+  | DistTruncatedExponential t ->
+    let logNorm = log (subf 1. (exp (negf (mulf t.rate t.upper)))) in
+    unsafeCoerce (lam x.
+      if ltf x 0. then negf inf
+      else if gtf x t.upper then negf inf
+      else subf (subf (log t.rate) (mulf t.rate x)) logNorm)
   | DistUniform t -> unsafeCoerce (uniformContinuousLogPdf t.a t.b)
   | DistUniformDiscrete t -> unsafeCoerce (uniformDiscreteLogPdf t.a t.b)
   | DistReciprocal t -> unsafeCoerce (reciprocalLogPdf t.a t.b)
