@@ -1,3 +1,5 @@
+include "float.mc"
+
 mexpr
 
 -- NOTE(oerikss, 2024-09-14): We add this infer to prevent the backwards
@@ -9,6 +11,7 @@ utest expectation (Exponential 2.) with 0.5 in
 utest expectation (Beta 2. 2.) with 0.5 in
 utest expectation (Gaussian 1. 2.) with 1. in
 utest expectation (Uniform 2. 3.) with 2.5 in
+utest expectation (TruncatedExponential 2. 3.) with 0.4925452650294662 using eqfApprox 1e-12 in
 
 -- NOTE(oerikss, 2024-09-14): These expectations are supported in the runtime
 -- but the type restriction `expectation : Dist Float -> Float` forbids them.
