@@ -271,6 +271,11 @@ lang DPPLKeywordMaker = DPPLParser + KeywordMaker + KeywordMakerOpaque
     , ty = TyUnknown {info = info}
     , info = info
     })
+  | "TruncatedExponential" -> Some (2, lam lst. TmDist
+    { dist = DTruncatedExponential {rate = get lst 0, upper = get lst 1}
+    , ty = TyUnknown {info = info}
+    , info = info
+    })
   | "Uniform" -> Some (2, lam lst. TmDist
     { dist = DUniform {a = get lst 0, b = get lst 1}
     , ty = TyUnknown {info = info}

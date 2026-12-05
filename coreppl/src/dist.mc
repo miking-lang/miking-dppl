@@ -535,6 +535,25 @@ lang TreeInferenceCategoricalDist = Dist
   | DTreeInferenceCategorical _ -> "TreeInferenceCategorical"
 end
 
+lang TruncatedExponentialDist = Dist
+  syn Dist =
+  | DTruncatedExponential { rate : Expr, upper : Expr }
+
+  sem smapAccumL_Dist_Expr f acc =
+  | DTruncatedExponential t ->
+    match f acc t.rate with (acc, rate) in
+    match f acc t.upper with (acc, upper) in
+    (acc, DTruncatedExponential { t with rate = rate, upper = upper })
+
+  sem distTy info =
+  | DTruncatedExponential _ ->
+    let f = ityfloat_ info in
+    ([], [f, f], f)
+
+  sem distName =
+  | DTruncatedExponential _ -> "TruncatedExponential"
+end
+
 lang UniformDist = Dist
   syn Dist =
   | DUniform { a : Expr, b : Expr }
@@ -657,6 +676,9 @@ let multinomial_ = use MultinomialDist in
 let poisson_ = use PoissonDist in
   lam lambda. dist_ (DPoisson {lambda = lambda})
 
+let truncatedExp_ = use TruncatedExponentialDist in
+  lam rate. lam upper. dist_ (DTruncatedExponential {rate = rate, upper = upper})
+
 let uniform_ = use UniformDist in
   lam a. lam b. dist_ (DUniform {a = a, b = b})
 
@@ -678,7 +700,7 @@ let treeinferencecat_ = use TreeInferenceCategoricalDist in
 lang DistAll =
   BernoulliDist + BetaDist + BinomialDist + CategoricalDist + Chi2Dist + DirichletDist +
   EmpiricalDist + ExponentialDist + GammaDist + GaussianDist + GeometricDist + MultinomialDist +
-  PoissonDist + TreeInferenceCategoricalDist + UniformDist + UniformDiscreteDist + ReciprocalDist + 
+  PoissonDist + TreeInferenceCategoricalDist + TruncatedExponentialDist + UniformDist + UniformDiscreteDist + ReciprocalDist + 
   WienerDist
 end
 
@@ -710,6 +732,7 @@ let tmGeometric = geometric_ (float_ 0.5) in
 let tmMultinomial =
   multinomial_ (int_ 5) (seq_ [float_ 0.3, float_ 0.2, float_ 0.5]) in
 let tmPoisson = poisson_ (float_ 0.5) in
+let tmTruncatedExponential = truncatedExp_ (float_ 2.0) (float_ 0.7) in
 let tmUniform = uniform_ (float_ 1.0) (float_ 2.0) in
 let tmUniformDiscrete = uniformDiscrete_ (int_ 1) (int_ 2) in
 let tmReciprocal = reciprocal_ (float_ 1.0) (float_ 2.0) in
@@ -771,6 +794,10 @@ utest mexprToString tmMultinomial with strJoin "\n" [
 
 utest mexprToString tmPoisson with strJoin "\n" [
   "Poisson 0.5"
+] using eqString in
+
+utest mexprToString tmTruncatedExponential with strJoin "\n" [
+  "TruncatedExponential 2. 0.7"
 ] using eqString in
 
 utest mexprToString tmUniform with strJoin "\n" [
@@ -859,6 +886,9 @@ utest eqExpr tmPoisson (poisson_ (float_ 0.4)) with false in
 utest tmTree with tmTree using eqExpr in
 utest eqExpr tmTree tmBinomial with false in
 
+utest tmTruncatedExponential with tmTruncatedExponential using eqExpr in
+utest eqExpr tmTruncatedExponential (truncatedExp_ (float_ 2.0) (float_ 1.0)) with false in
+
 utest tmUniform with tmUniform using eqExpr in
 utest eqExpr tmUniform (uniform_ (float_ 1.0) (float_ 1.0)) with false in
 
@@ -934,6 +964,10 @@ utest smap_Expr_Expr mapVar tmPoisson with poisson_ tmVar using eqExpr in
 utest sfold_Expr_Expr foldToSeq [] tmPoisson
 with [ float_ 0.5 ] using eqSeq eqExpr in
 
+utest smap_Expr_Expr mapVar tmTruncatedExponential with truncatedExp_ tmVar tmVar using eqExpr in
+utest sfold_Expr_Expr foldToSeq [] tmTruncatedExponential
+with [ float_ 0.7, float_ 2.0 ] using eqSeq eqExpr in
+
 utest smap_Expr_Expr mapVar tmUniform with uniform_ tmVar tmVar using eqExpr in
 utest sfold_Expr_Expr foldToSeq [] tmUniform
 with [ float_ 2.0, float_ 1.0 ] using eqSeq eqExpr in
@@ -968,6 +1002,7 @@ utest symbolize tmGeometric with tmGeometric using eqExpr in
 utest symbolize tmMultinomial with tmMultinomial using eqExpr in
 utest symbolize tmPoisson with tmPoisson using eqExpr in
 utest symbolize tmTree with tmTree using eqExpr in
+utest symbolize tmTruncatedExponential with tmTruncatedExponential using eqExpr in
 utest symbolize tmUniform with tmUniform using eqExpr in
 utest symbolize tmUniformDiscrete with tmUniformDiscrete using eqExpr in
 utest symbolize tmReciprocal with tmReciprocal using eqExpr in
@@ -990,6 +1025,7 @@ utest tyTm (typeCheck tmGaussian) with tydist_ tyfloat_ using eqType in
 utest tyTm (typeCheck tmGeometric) with tydist_ tyint_ using eqType in
 utest tyTm (typeCheck tmMultinomial) with tydist_ (tyseq_ tyint_) using eqType in
 utest tyTm (typeCheck tmPoisson) with tydist_ tyint_ using eqType in
+utest tyTm (typeCheck tmTruncatedExponential) with tydist_ tyfloat_ using eqType in
 utest tyTm (typeCheck tmUniform) with tydist_ tyfloat_ using eqType in
 utest tyTm (typeCheck tmReciprocal) with tydist_ tyfloat_ using eqType in
 utest tyTm (typeCheck tmUniformDiscrete) with tydist_ tyint_ using eqType in
@@ -1037,6 +1073,7 @@ utest _anf tmMultinomial with bindall_ [
   var_ "t1"
 ) using eqExpr in
 utest _anf tmPoisson with bind_ (ulet_ "t" tmPoisson) (var_ "t") using eqExpr in
+utest _anf tmTruncatedExponential with bind_ (ulet_ "t" tmTruncatedExponential) (var_ "t") using eqExpr in
 utest _anf tmUniform with bind_ (ulet_ "t" tmUniform) (var_ "t") using eqExpr in
 utest _anf tmUniformDiscrete with bind_ (ulet_ "t" tmUniformDiscrete) (var_ "t") using eqExpr in
 utest _anf tmReciprocal with bind_ (ulet_ "t" tmReciprocal) (var_ "t") using eqExpr in
@@ -1066,6 +1103,7 @@ utest (typeLift tmGeometric).1 with tmGeometric using eqExpr in
 utest (typeLift tmMultinomial).1 with tmMultinomial using eqExpr in
 utest (typeLift tmPoisson).1 with tmPoisson using eqExpr in
 utest (typeLift tmTree).1 with tmTree using eqExpr in
+utest (typeLift tmTruncatedExponential).1 with tmTruncatedExponential using eqExpr in
 utest (typeLift tmUniform).1 with tmUniform using eqExpr in
 utest (typeLift tmUniformDiscrete).1 with tmUniformDiscrete using eqExpr in
 utest (typeLift tmReciprocal).1 with tmReciprocal using eqExpr in
