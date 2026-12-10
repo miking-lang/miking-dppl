@@ -302,8 +302,8 @@ let lda = use MExprPPL in
   , ulet_ "beta" (appf2_ (var_ "make") (var_ "vocabsize") (float_ 0.1)) --word prior distributions hyperparameter
   , ulet_ "phi" (plate_ (ulam_ "x" (assume_ (dirichlet_ (var_ "beta_")))) (appf3_ (var_ "range") (int_ 1) (var_ "numtopics") (int_ 1)))
   , ulet_ "theta" (plate_ (ulam_ "x" (assume_ (dirichlet_ (var_ "alpha_")))) (appf3_ (var_ "range") (int_ 1) (var_ "numdocs") (int_ 1)))
-  , ulet_ "z" (plate_ (ulam_ "w" (assume_ (categorical_ (get_ (var_ "theta") (get_ (var_ "docids") (var_ "w")))))) (range (int_ 0) (length_ (var_ "docs"))))
-  , ulet_ "" (plate_ (ulam_ "w" (observe_ (get_ (var_ "docs") (var_ "w")) (categorical_ (get_ (var_ "phi") (get_ (var_ "w") (var_ "z")))))) (range (int_ 0) (length_ (var_ "docs"))))
+  , ulet_ "z" (plate_ (ulam_ "w" (assume_ (categorical_ 0 (get_ (var_ "theta") (get_ (var_ "docids") (var_ "w")))))) (range (int_ 0) (length_ (var_ "docs"))))
+  , ulet_ "" (plate_ (ulam_ "w" (observe_ (get_ (var_ "docs") (var_ "w")) (categorical_ 0 (get_ (var_ "phi") (get_ (var_ "w") (var_ "z")))))) (range (int_ 0) (length_ (var_ "docs"))))
   , seq_ [var_ "phi", var_ "theta", var_ "z"]
   ]
 in

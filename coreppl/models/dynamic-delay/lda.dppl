@@ -9,8 +9,8 @@ iter (lam doc.
     let theta= get theta (doc.0) in
     iter (lam w.
       let theta= delayed theta in
-      let z = assume (Categorical theta) in
+      let z = assume (Categorical 0 theta) in
       let phi = get phi z in
       let phi = delayed phi in
-      observe w (Categorical phi)
+      observe w (Categorical 0 phi)
       ) doc.1) docs

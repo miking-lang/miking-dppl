@@ -1,7 +1,7 @@
 include "bool.mc"
 include "common.mc"
 
-include "ext/dist-ext.mc"
+include "mi-stats::stats.mc"
 include "ext/math-ext.mc"
 include "math.mc"
 include "seq.mc"
@@ -284,11 +284,14 @@ let run : all a. all acc. all dAcc. Config a acc dAcc -> (State -> a) -> use Run
         let driftHastingRatio = deref state.driftHastingRatio in
         let weightReused = deref state.weightReused in
         let prevWeightReused = deref state.prevWeightReused in
-        let logMhAcceptProb = minf 0. (addf
-                    (addf
-                      (mulf beta (subf proposalWeight prevWeight))
-                      (subf weightReused prevWeightReused))
-                    driftHastingRatio)
+        let likelihoodRatio =
+          if eqf (negf inf) proposalWeight
+          then negf inf
+          else mulf beta (subf proposalWeight prevWeight) in
+        let logMhAcceptProb = minf 0.
+          (addf
+            (addf likelihoodRatio (subf weightReused prevWeightReused))
+            driftHastingRatio)
         in
         -- print "logMhAcceptProb: "; printLn (float2string (exp logMhAcceptProb));
         -- print "proposalWeight: "; printLn (float2string (exp proposalWeight));

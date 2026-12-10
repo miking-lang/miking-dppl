@@ -1,6 +1,5 @@
 include "bool.mc"
 include "common.mc"
-include "ext/dist-ext.mc"
 include "ext/math-ext.mc"
 include "seq.mc"
 include "string.mc"
@@ -63,17 +62,21 @@ let run : all a. all b. Unknown
       unzip (mapReverse (lam p. (p.weight, match p.checkpoint with End a in a)) particles)
     else
       let maxWeight = foldl (lam acc. lam p. if geqf p.weight acc then p.weight else acc) (negf inf) particles in
-      let expWeights = reverse (mapReverse (lam p. exp (subf p.weight maxWeight)) particles) in
-      let sums = foldl (lam acc. lam w. (addf acc.0 w, addf acc.1 (mulf w w))) (0., 0.) expWeights in
-      let ess = divf (mulf sums.0 sums.0) sums.1 in
-      if ltf (mulf resampleFrac (int2float particleCount)) ess then
-        let particles = mapReverse (lam p. propagate p p.weight) particles in
-        runRec particles
+      if eqf maxWeight (negf inf) then
+        -- NOTE(vipa, 2026-12-09): all particles are dead.
+        ([], [])
       else
-        let contWeight = subf (addf maxWeight (log sums.0)) logParticleCount in
-        let resampled = systematicSample particles expWeights sums.0 particleCount in
-        let particles = mapReverse (lam p. propagate p contWeight) resampled in
-        runRec particles
+        let expWeights = reverse (mapReverse (lam p. exp (subf p.weight maxWeight)) particles) in
+        let sums = foldl (lam acc. lam w. (addf acc.0 w, addf acc.1 (mulf w w))) (0., 0.) expWeights in
+        let ess = divf (mulf sums.0 sums.0) sums.1 in
+        if ltf (mulf resampleFrac (int2float particleCount)) ess then
+          let particles = mapReverse (lam p. propagate p p.weight) particles in
+          runRec particles
+        else
+          let contWeight = subf (addf maxWeight (log sums.0)) logParticleCount in
+          let resampled = systematicSample particles expWeights sums.0 particleCount in
+          let particles = mapReverse (lam p. propagate p contWeight) resampled in
+          runRec particles
   in
 
   match model state with (d, cont) in
