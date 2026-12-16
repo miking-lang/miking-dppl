@@ -43,7 +43,6 @@
               '';
               runtimeInputs = [
                 pkgs.ocamlPackages.findlib
-                pkgs.ocamlPackages.owl
                 pkgs.stdenv.cc
               ];
             };
@@ -54,7 +53,7 @@
             devShells.default = pkgs.mkShell {
               name = "Miking dev shell";
               inputsFrom = [ packages.miking-dppl-lib packages.miking-dppl-unwrapped ];
-              nativeBuildInputs = [ pkgs.ocamlPackages.owl pkgs.gdb pkgs.tup ];
+              nativeBuildInputs = [ pkgs.gdb pkgs.tup ];
             };
           };
     in flake-utils.lib.eachDefaultSystem mkPkg // rec {
