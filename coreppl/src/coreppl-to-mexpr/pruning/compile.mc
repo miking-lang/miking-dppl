@@ -126,7 +126,8 @@ lang DPPLPruningTransform = TransformPruningDist
   sem checkValidPrune env =
   | TmPrune p ->
     match p.dist with TmVar v in
-    match mapLookup v.ident env.distEnv with Some (TmDist {dist=DCategorical {p=p}}) in
+    match mapLookup v.ident env.distEnv with Some (TmDist {dist=DCategorical {p=p, base=base}}) in
+    if neqi base 0 then error "Pruning is only supported for Categorical with base 0" else
     match p with TmVar v in
     match mapLookup v.ident env.prunedFEnv with Some _ then
       error "Distribution of a pruned variable cannot have a pruned parameter"

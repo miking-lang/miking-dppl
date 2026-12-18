@@ -23,6 +23,24 @@
         "systems": "systems_2"
       },
       "locked": {
+        "lastModified": 1791914995,
+        "narHash": "sha256-Zf/xfQEAasnwnmEfHqW/4hjDE/s44yn2hD4RuVIZRjA=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "b7a79d3fea1e214f6d668d521cecec0c01e26544",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "flake-utils_3": {
+      "inputs": {
+        "systems": "systems_3"
+      },
+      "locked": {
         "lastModified": 1731533236,
         "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
         "owner": "numtide",
@@ -36,7 +54,7 @@
         "type": "github"
       }
     },
-    "flake-utils_3": {
+    "flake-utils_4": {
       "locked": {
         "lastModified": 1653893745,
         "narHash": "sha256-0jntwV3Z8//YwuOjzhV2sgJJPt+HY6KhU7VZUL0fKZQ=",
@@ -51,9 +69,35 @@
         "type": "github"
       }
     },
-    "miking": {
+    "mi-stats": {
       "inputs": {
         "flake-utils": "flake-utils_2",
+        "miking": [
+          "miking"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "dir": "misc/packaging",
+        "lastModified": 1793800551,
+        "narHash": "sha256-XyRVtxqhM8LNAggId8gqM6f9uyxVso8zyQCOgkUcRy0=",
+        "owner": "miking-lang",
+        "repo": "mi-stats",
+        "rev": "2f1ecd416e9097cd3e8822d5c762a438c2d59663",
+        "type": "github"
+      },
+      "original": {
+        "dir": "misc/packaging",
+        "owner": "miking-lang",
+        "repo": "mi-stats",
+        "type": "github"
+      }
+    },
+    "miking": {
+      "inputs": {
+        "flake-utils": "flake-utils_3",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -107,7 +151,7 @@
     },
     "relocatable": {
       "inputs": {
-        "flake-utils": "flake-utils_3",
+        "flake-utils": "flake-utils_4",
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
@@ -127,6 +171,7 @@
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
+        "mi-stats": "mi-stats",
         "miking": "miking",
         "nixpkgs": "nixpkgs",
         "relocatable": "relocatable"
@@ -148,6 +193,21 @@
       }
     },
     "systems_2": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_3": {
       "locked": {
         "lastModified": 1681028828,
         "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",

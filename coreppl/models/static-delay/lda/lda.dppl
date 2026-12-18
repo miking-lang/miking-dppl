@@ -12,8 +12,8 @@ let phi = create numtopics (lam. assume (Dirichlet beta))  in
 iter (lam doc.
     iter (lam w.
     let theta = get theta (doc.0) in
-    let z = assume (Categorical theta) in
+    let z = assume (Categorical 0 theta) in
     let phi = get phi z in
-    observe w (Categorical phi)
+    observe w (Categorical 0 phi)
   ) doc.1
   ) docs

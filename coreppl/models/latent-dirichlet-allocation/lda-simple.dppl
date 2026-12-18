@@ -1,7 +1,6 @@
 include "common.mc"
 include "string.mc"
 include "seq.mc"
-include "ext/dist-ext.mc"
 
 -- There are also other data sets available (see data-lw.mc and
 -- data-c3.mc)

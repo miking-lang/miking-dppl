@@ -225,8 +225,17 @@ let vbdTruth = negf 368.174997594
 let eqVbd = eqfApprox
 
 -- models/latent-dirichlet-allocation/lda.mc
+-- Each sample is [theta_0, theta_1, theta_2], the probability of topic 0 in
+-- each document (data-simple.mc). Topics are only identified up to
+-- relabelling, and swapping the two topics maps every theta to 1 - theta. We
+-- canonicalize each sample so that document 0 leans more towards topic 0 than
+-- document 1 does, which matches the labelling of the true parameters in
+-- data-simple.mc.
 let resLda: CpplRes -> [Float] = lam cpplRes.
   let samples = map (lam s. map string2float (strSplit " " s)) cpplRes.samples in
+  let canonicalize = lam t.
+    if geqf (get t 0) (get t 1) then t else map (subf 1.) t in
+  let samples = map canonicalize samples in
   let theta0 = map (lam t. get t 0) samples in
   let theta1 = map (lam t. get t 1) samples in
   let theta2 = map (lam t. get t 2) samples in
@@ -235,7 +244,11 @@ let resLda: CpplRes -> [Float] = lam cpplRes.
     logWeightedMean cpplRes.lweights theta1,
     logWeightedMean cpplRes.lweights theta2
   ]
-let ldaTruth: [Float] = [0.5,0.5,0.5]
+-- Exact posterior means of the canonicalized samples, computed by numerical
+-- integration (the topic assignments can be summed out analytically). Note
+-- that these differ from the true parameters in data-simple.mc, since the
+-- data set is small.
+let ldaTruth: [Float] = [0.9039,0.0961,0.5]
 let eqLda: Float -> [Float] -> [Float] -> Bool = lam s. eqSeq (eqfApprox s)
 
 --models/ode-harmonic.mc

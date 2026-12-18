@@ -1,6 +1,4 @@
-include "matrix.mc"
-include "ext/matrix-ext.mc"
-include "ext/dist-ext.mc"
+include "mi-stats::linalg.mc"
 include "../../helper/helper.mc"
 
 con Node : {age: Float, msg: [[Float]], left: Tree, right: Tree, lastWeight:Float} -> Tree
@@ -10,12 +8,9 @@ let getMsg = lam n. match n with Leaf r then r.msg else match n with Node r then
 let slice = lam seq. lam beg. lam mend.
     subsequence seq beg (subi mend beg)
 
-let matrixGet = lam row. lam col. lam tensor.
-  tensorGetExn tensor [row, col]
-
 let pickpair = lam n.
-  let i = assume (UniformDiscrete 0 (subi n 1)) in
-  let j = assume (UniformDiscrete 0 (subi n 2)) in
+  let i = assume (DiscreteRange 0 (subi n 1)) in
+  let j = assume (DiscreteRange 0 (subi n 2)) in
   if lti j i then (i,j) else (i,addi j 1)
 
 let iid = lam f. lam p. lam n.
@@ -34,8 +29,8 @@ let getLogLikes = lam msg. lam pi.
   let like = foldl2 (lam acc. lam x. lam p. addf acc (mulf x p)) 0. msg pi in
   log like
 
-let ctmc = lam i. lam qt:Tensor[Float]. 
-  [matrixGet i 0 qt,matrixGet i 1 qt,matrixGet i 2 qt,matrixGet i 3 qt] 
+let ctmc = lam i. lam qt : Matrix Float. 
+  [matrixGet qt i 0,matrixGet qt i 1,matrixGet qt i 2,matrixGet qt i 3] 
 
 recursive
 let buildForest =  lam data. lam forest:[Tree]. lam index. lam data_len. lam seq_len.
@@ -57,7 +52,7 @@ let cluster = lam q. lam trees. lam maxAge. lam seqLen. lam n.
 
   let t = assume (Exponential 10.0) in
   let age = addf t maxAge in
-  let qts = map (lam c. matrixExponential (matrixMulFloat (subf age (getAge c)) q)) children in
+  let qts = map (lam c. matrixExpf (matrixScalef (subf age (getAge c)) q)) children in
   let ps = map (lam qt. map (lam i. ctmc i qt) [0,1,2,3]) qts in
   let msgs = reverse (zipAll (map getMsg children)) in
   iter (lam c. match c with Node n then weight (negf n.lastWeight) else ()) children;
@@ -87,6 +82,6 @@ let model = lam.
    divf 1. 3., negf 1., divf 1. 3., divf 1. 3.,
    divf 1. 3., divf 1. 3.,negf 1., divf 1. 3.,
    divf 1. 3., divf 1. 3., divf 1. 3., negf 1.] in
-  let q = matrixCreate [4,4] q in
+  let q = matrixCreatef 4 4 q in
   let trees:[Tree] = buildForest data [] 0 (length data) seqLength in
   cluster q trees 0.0 seqLength (length trees)

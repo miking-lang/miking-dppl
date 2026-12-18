@@ -1,7 +1,7 @@
 include "bool.mc"
 include "common.mc"
 
-include "ext/dist-ext.mc"
+include "mi-stats::stats.mc"
 include "ext/math-ext.mc"
 include "math.mc"
 include "seq.mc"
@@ -92,7 +92,7 @@ let run : all a. Unknown -> (State -> a) -> use RuntimeDistBase in Dist a =
           modref state.oldTrace (reverse (deref state.trace));
           modref state.trace emptyList;
           -- print "trace length: "; printLn (int2string (deref state.traceLength));
-          modref state.cut (uniformDiscreteSample 0 (subi prevTraceLength 1));
+          modref state.cut (discreteRangeSample 0 (subi prevTraceLength 1));
           -- print "cut: "; printLn (int2string (deref state.cut));
 
           let sample = model state in
@@ -138,6 +138,11 @@ let run : all a. Unknown -> (State -> a) -> use RuntimeDistBase in Dist a =
     let sample = firstSample model state config.maxInitReSamp 1 in
     let weight = deref state.weight in
     let iter = subi runs 1 in
+
+    (if eqi 0 (deref state.traceLength) then
+       printErrorLn "This model appears to not have any `assume`s, which is a requirement for this inference method.";
+       exit 1
+     else ());
 
     -- Sample the rest
     let res = mh [weight] [sample] iter in
