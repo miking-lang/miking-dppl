@@ -1,7 +1,7 @@
 include "bool.mc"
 include "common.mc"
 
-include "ext/dist-ext.mc"
+include "mi-stats::stats.mc"
 include "ext/math-ext.mc"
 include "math.mc"
 include "seq.mc"
@@ -348,11 +348,14 @@ let run : all acc. all dAcc. Config Result acc dAcc -> (State Result -> Result) 
         let weightReused = deref state.weightReused in
         let prevWeightReused = deref state.prevWeightReused in
         -- Calculate the Hastings ratio.
-        let logMhAcceptProb = minf 0. (addf
-                    (addf
-                      (mulf beta (subf proposalWeight prevWeight))
-                      (subf weightReused prevWeightReused))
-                    driftHastingRatio)
+        let likelihoodRatio =
+          if eqf (negf inf) proposalWeight
+          then negf inf
+          else mulf beta (subf proposalWeight prevWeight) in
+        let logMhAcceptProb = minf 0.
+          (addf
+            (addf likelihoodRatio (subf weightReused prevWeightReused))
+            driftHastingRatio)
         in
         -- print "proposalWeight: "; printLn (float2string proposalWeight);
         -- print "prevWeight: "; printLn (float2string prevWeight);

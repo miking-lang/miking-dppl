@@ -23,9 +23,10 @@ let e = eqLda s in
 let rhs = ldaTruth in
 let r = resLda in
 
+-- Output the probability of topic 0 for each document, same as
+-- models/latent-dirichlet-allocation/lda-simple.dppl
 let f = lam sample: [[Float]].
-  let j = strJoin " " in
-  j (map (lam r. j (map float2string r)) sample)
+  strJoin " " (map (lam r. float2string (get r 0)) sample)
 in
 let c = cpplResOfDist f in
 let rB = resampleBehavior 0.7 in

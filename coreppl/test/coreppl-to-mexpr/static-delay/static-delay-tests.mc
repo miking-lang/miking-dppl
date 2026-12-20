@@ -94,7 +94,7 @@ let t17s = testCpplMExpr "static-delay/test17.dppl" 1 in
 utest r (t17s 0   "-m is-lw --static-delay --no-print-samples --extract-simplification inline --cps none") with r (t17 0   "-m is-lw --no-print-samples") using e in
 
 let t18 = testCpplMExpr "static-delay/test18.dppl" 100000 in
-let t18s = testCpplMExpr "static-delay/test18.dppl" 100 in
+let t18s = testCpplMExpr "static-delay/test18.dppl" 10000 in
 utest r (t18s 0   "-m is-lw --static-delay --no-print-samples --extract-simplification inline --cps none") with r (t18 0   "-m is-lw --no-print-samples") using e in
 
 ()

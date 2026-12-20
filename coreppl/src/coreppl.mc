@@ -1525,9 +1525,9 @@ end
 
 let pplKeywords = [
   "assume", "observe", "weight", "resample", "cancel",
-  "Bernoulli", "Beta", "Binomial", "Categorical", "Chi2", "Dirichlet",
-  "Empirical", "Exponential", "Gamma", "Gaussian", "Geometric", "Multinomial",
-  "Poisson", "TruncatedExponential", "Uniform", "UniformDiscrete", "Reciprocal",
+  "Bernoulli", "Beta", "Binomial", "Categorical", "ChiSquare", "Dirichlet",
+  "Empirical", "Exponential", "Gamma", "Normal", "Geometric", "Multinomial",
+  "Poisson", "TruncatedExponential", "Uniform", "DiscreteRange", "Reciprocal",
   "Wiener"
 ]
 
@@ -1576,20 +1576,20 @@ let tmTEnd = float_ 1. in
 let tmSolveODE = solveode_ tmODE tmX0 tmTEnd in
 let tmDiff = diff_ (lam_ "x" tyfloat_ (var_ "x")) (float_ 1.) (float_ 2.) in
 let tmPrune =
-  prune_ (categorical_ (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]))
+  prune_ (categorical_ 0 (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]))
 in
 let tmPrune2 =
-  prune_ (categorical_ (seq_ [float_ 0.4,float_ 0.4,float_ 0.2]))
+  prune_ (categorical_ 0 (seq_ [float_ 0.4,float_ 0.4,float_ 0.2]))
 in
 let tmPruned = pruned_ tmPrune in
 let tmPruned2 = pruned_ tmPrune2 in
 let tmCancel = cancel_ (bern_ (float_ 0.7)) true_ in
 let tmCancel2 = cancel_ (bern_ (float_ 0.7)) false_  in
 let tmDelay =
-  delay_ (categorical_ (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]))
+  delay_ (categorical_ 0 (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]))
 in
 let tmDelay2 =
-  delay_ (categorical_ (seq_ [float_ 0.4,float_ 0.4,float_ 0.2]))
+  delay_ (categorical_ 0 (seq_ [float_ 0.4,float_ 0.4,float_ 0.2]))
 in
 let tmDelayed = delayed_ tmDelay in
 let tmDelayed2 = delayed_ tmDelay2 in
@@ -1643,14 +1643,14 @@ with strJoin "\n" [
 utest mexprPPLToString tmPrune
 with strJoin "\n" [
   "prune",
-  "  (Categorical [ 0.5, 0.3, 0.2 ])"
+  "  (Categorical 0 [ 0.5, 0.3, 0.2 ])"
 ] using eqString else _toStr in
 
 utest mexprPPLToString tmPruned
 with strJoin "\n" [
   "pruned",
   "  (prune",
-  "     (Categorical [ 0.5, 0.3, 0.2 ]))"
+  "     (Categorical 0 [ 0.5, 0.3, 0.2 ]))"
 ] using eqString else _toStr in
 
 utest mexprPPLToString tmCancel
@@ -1663,14 +1663,14 @@ with strJoin "\n" [
 utest mexprPPLToString tmDelay
 with strJoin "\n" [
   "delay",
-  "  (Categorical [ 0.5, 0.3, 0.2 ])"
+  "  (Categorical 0 [ 0.5, 0.3, 0.2 ])"
 ] using eqString else _toStr in
 
 utest mexprPPLToString tmDelayed
 with strJoin "\n" [
   "delayed",
   "  (delay",
-  "     (Categorical [ 0.5, 0.3, 0.2 ]))"
+  "     (Categorical 0 [ 0.5, 0.3, 0.2 ]))"
 ] using eqString else _toStr in
 
 --------------------
@@ -1776,12 +1776,12 @@ with
 in
 
 utest sfold_Expr_Expr foldToSeq [] tmPrune
-  with [ categorical_ (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]) ]
+  with [ categorical_ 0 (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]) ]
   using eqSeq eqExpr else _seqToStr
 in
 
 utest sfold_Expr_Expr foldToSeq [] tmPruned
-  with [ prune_ (categorical_ (seq_ [float_ 0.5,float_ 0.3,float_ 0.2])) ]
+  with [ prune_ (categorical_ 0 (seq_ [float_ 0.5,float_ 0.3,float_ 0.2])) ]
   using eqSeq eqExpr else _seqToStr
 in
 
@@ -1789,12 +1789,12 @@ utest sfold_Expr_Expr foldToSeq [] tmCancel
 with [ bern_ (float_ 0.7), true_ ] using eqSeq eqExpr else _seqToStr in
 
 utest sfold_Expr_Expr foldToSeq [] tmDelay
-  with [ categorical_ (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]) ]
+  with [ categorical_ 0 (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]) ]
   using eqSeq eqExpr else _seqToStr
 in
 
 utest sfold_Expr_Expr foldToSeq [] tmDelayed
-  with [ delay_ (categorical_ (seq_ [float_ 0.5,float_ 0.3,float_ 0.2])) ]
+  with [ delay_ (categorical_ 0 (seq_ [float_ 0.5,float_ 0.3,float_ 0.2])) ]
   using eqSeq eqExpr else _seqToStr
 in
 ---------------------
@@ -1871,13 +1871,13 @@ utest _anf tmDiff with bindall_ [
 ) using eqExpr else _toStr in
 utest _anf tmPrune with bindall_ [
   ulet_ "t" (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]),
-  ulet_ "t1" (categorical_ (var_ "t")),
+  ulet_ "t1" (categorical_ 0 (var_ "t")),
   ulet_ "t2" (prune_ (var_ "t1"))](
   var_ "t2"
 ) using eqExpr else _toStr in
 utest _anf tmPruned with bindall_ [
   ulet_ "t" (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]),
-  ulet_ "t1" (categorical_ (var_ "t")),
+  ulet_ "t1" (categorical_ 0 (var_ "t")),
   ulet_ "t2" (prune_ (var_ "t1")),
   ulet_ "t3" (pruned_ (var_ "t2"))](
   var_ "t3"
@@ -1889,13 +1889,13 @@ utest _anf tmCancel with bindall_ [
 ) using eqExpr else _toStr in
 utest _anf tmDelay with bindall_ [
   ulet_ "t" (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]),
-  ulet_ "t1" (categorical_ (var_ "t")),
+  ulet_ "t1" (categorical_ 0 (var_ "t")),
   ulet_ "t2" (delay_ (var_ "t1"))](
   var_ "t2"
 ) using eqExpr else _toStr in
 utest _anf tmDelayed with bindall_ [
   ulet_ "t" (seq_ [float_ 0.5,float_ 0.3,float_ 0.2]),
-  ulet_ "t1" (categorical_ (var_ "t")),
+  ulet_ "t1" (categorical_ 0 (var_ "t")),
   ulet_ "t2" (delay_ (var_ "t1")),
   ulet_ "t3" (delayed_ (var_ "t2"))](
   var_ "t3"

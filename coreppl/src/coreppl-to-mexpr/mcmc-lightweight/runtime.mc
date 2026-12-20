@@ -1,7 +1,7 @@
 include "bool.mc"
 include "common.mc"
 
-include "ext/dist-ext.mc"
+include "mi-stats::stats.mc"
 include "ext/math-ext.mc"
 include "math.mc"
 include "seq.mc"
@@ -179,8 +179,12 @@ let run : all acc. all dAcc. all a. Config a acc dAcc -> (State -> a) -> use Run
         let priorWeight = deref state.priorWeight in
         let weightReused = deref state.weightReused in
         let prevWeightReused = deref state.prevWeightReused in
+        let likelihoodRatio =
+          if eqf (negf inf) proposalWeight
+          then negf inf
+          else mulf beta (subf proposalWeight prevWeight) in
         let logMhAcceptProb = minf 0. (addf (addf
-                    (mulf beta (subf proposalWeight prevWeight))
+                    likelihoodRatio
                     (subf weightReused prevWeightReused))
                     (subf (log (int2float prevTraceLength))
                               (log (int2float traceLength))))
@@ -241,6 +245,11 @@ let run : all acc. all dAcc. all a. Config a acc dAcc -> (State -> a) -> use Run
   let sample = firstSample model state config.maxInitReSamp 1 in
   let weight = deref state.weight in
   let priorWeight = deref state.priorWeight in
+
+  (if eqi 0 (deref state.traceLength) then
+     printErrorLn "This model appears to not have any `assume`s, which is a requirement for this inference method.";
+     exit 1
+   else ());
 
   let iter = 0 in
   let samples = if config.keepSample iter then [sample] else [] in
