@@ -1,5 +1,4 @@
-include "matrix.mc"
-include "ext/matrix-ext.mc"
+include "mi-stats::linalg.mc"
 
 con Node : {age: Float, seq: [Int], left: Tree, right: Tree} -> Tree
 let getAge = lam n. match n with Node r then r.age else match n with Leaf r then r.age else never
@@ -7,11 +6,8 @@ let getAge = lam n. match n with Node r then r.age else match n with Leaf r then
 let slice = lam seq. lam beg. lam mend.
     subsequence seq beg (subi mend beg)
 
-let matrixGet = lam row. lam col. lam tensor.
-  tensorGetExn tensor [row, col]
-
-let ctmc = lam i. lam qt:Tensor[Float].
-  [matrixGet i 0 qt,matrixGet i 1 qt,matrixGet i 2 qt,matrixGet i 3 qt]
+let ctmc = lam i. lam qt : Matrix Float.
+  [matrixGet qt i 0,matrixGet qt i 1,matrixGet qt i 2,matrixGet qt i 3]
 
 let pickpair = lam n.
   let i = assume (DiscreteRange 0 (subi n 1)) in
@@ -32,7 +28,7 @@ let cluster = lam q. lam trees. lam maxAge. lam seqLen. lam n.
 
   let t = assume (Exponential 10.0) in
   let age = addf t maxAge in
-  let qts = map (lam c. matrixExponential (matrixMulFloat (subf age (getAge c)) q)) children in
+  let qts = map (lam c. matrixExpf (matrixScalef (subf age (getAge c)) q)) children in
 
   let seq = iid (lam p. assume (Categorical 0 p)) [0.25,0.25,0.25,0.25] seqLen in
   iteri (lam i. lam site.
@@ -60,5 +56,5 @@ let model = lam.
    divf 1. 3., negf 1., divf 1. 3., divf 1. 3.,
    divf 1. 3., divf 1. 3.,negf 1., divf 1. 3.,
    divf 1. 3., divf 1. 3., divf 1. 3., negf 1.] in
-  let q = matrixCreate [4,4] q in
+  let q = matrixCreatef 4 4 q in
   cluster q trees 0.0 seqLength (length trees)
